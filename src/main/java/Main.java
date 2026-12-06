@@ -29,7 +29,7 @@ public class Main {
         AlgorytmGlosujacy sredniaWazona = new GlosowanieSredniaWazona(5.0, 3.0, 2.0);
 
         // lista kolumn dla csv
-        List<String> algorytmy = List.of("Większościowy", "Średniej Ważonej", "Wygładzający");
+        List<String> algorytmy = List.of("Wiekszosciowy", "Sredniej Wazonej", "Wygladzajacy");
 
         System.out.println();
         System.out.println("Krok | Wzorzec | K1 szum | K2 błąd gruby | K3 awaria | Większościowy | Średniej ważonej | Wygładzający");
@@ -67,15 +67,15 @@ public class Main {
 
                 // zapis kroku do csv
                 Map<String, Double> wyniki = new HashMap<>();
-                wyniki.put("Większościowy", wynikWieksz.getWartosc());
-                wyniki.put("Średniej ważonej", wynikSrednia.getWartosc());
-                //wyniki.put("Wygładzający", wynikWygładz.getWartosc());
+                wyniki.put("Wiekszosciowy", wynikWieksz.getWartosc());
+                wyniki.put("Sredniej Wazonej", wynikSrednia.getWartosc());
+                //wyniki.put("Wygladzajacy", wynikWygladz.getWartosc());
 
                 przebieg.zapiszKrok(krok, wzorzec, odczyt1, odczyt2, odczyt3, wyniki);
             }
 
             // zapis do tabeli zbiorczej
-            // podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Większościowy", mseWiek, maxeWiek, dostWiek, czasWiek);
+            // podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Większościowy", TU DODAĆ WYNIKI OBLICZANIA MSE MXE ITD);
             // podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Średniej ważonej", mseMed, maxeMed, dostMed, czasMed);
             // podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Wygładzający", mseMed, maxeMed, dostMed, czasMed);
 
