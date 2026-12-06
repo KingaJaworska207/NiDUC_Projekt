@@ -1,13 +1,13 @@
-Scenariusz,Algorytm,MSE,MAXE,Dostepnosc_proc,Czas_us
-Scenariusz 1 - Szum,Wiekszosciowy,0.010327,0.2613,100.00,0.000
-Scenariusz 1 - Szum,Sredniej Wazonej,0.010617,0.2544,100.00,0.000
-Scenariusz 1 - Szum,Wygladzajacy,0.010327,0.2613,100.00,0.000
-Scenariusz 2 - Bledy grube,Wiekszosciowy,0.009664,0.3195,99.01,0.000
-Scenariusz 2 - Bledy grube,Sredniej Wazonej,1.353796,3.2521,100.00,0.000
-Scenariusz 2 - Bledy grube,Wygladzajacy,0.010965,0.3756,100.00,0.000
-Scenariusz 3 - Awaria,Wiekszosciowy,0.010456,0.2345,100.00,0.000
-Scenariusz 3 - Awaria,Sredniej Wazonej,12328.527666,201.8209,100.00,0.000
-Scenariusz 3 - Awaria,Wygladzajacy,0.010456,0.2345,100.00,0.000
-Scenariusz 4 - Awaria i bledy,Wiekszosciowy,0.010000,0.3381,100.00,0.000
-Scenariusz 4 - Awaria i bledy,Sredniej Wazonej,12330.948896,201.9039,100.00,0.000
-Scenariusz 4 - Awaria i bledy,Wygladzajacy,0.010000,0.3381,100.00,0.000
+Scenariusz,Algorytm,MSE,MAXE,Dostepnosc_proc
+Scenariusz 1 - Szum,Wiekszosciowy,0.009386,0.2194,100.00
+Scenariusz 1 - Szum,Sredniej Wazonej,0.008948,0.2202,100.00
+Scenariusz 1 - Szum,Wygladzajacy,0.009386,0.2194,100.00
+Scenariusz 2 - Bledy grube,Wiekszosciowy,0.008915,0.2399,100.00
+Scenariusz 2 - Bledy grube,Sredniej Wazonej,0.536853,3.0865,100.00
+Scenariusz 2 - Bledy grube,Wygladzajacy,0.008915,0.2399,100.00
+Scenariusz 3 - Awaria,Wiekszosciowy,0.007944,0.3010,100.00
+Scenariusz 3 - Awaria,Sredniej Wazonej,12329.477893,201.7800,100.00
+Scenariusz 3 - Awaria,Wygladzajacy,0.007944,0.3010,100.00
+Scenariusz 4 - Awaria i bledy,Wiekszosciowy,0.011664,0.2919,98.02
+Scenariusz 4 - Awaria i bledy,Sredniej Wazonej,12300.774512,201.7869,100.00
+Scenariusz 4 - Awaria i bledy,Wygladzajacy,0.011723,0.2919,100.00

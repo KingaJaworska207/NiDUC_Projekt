@@ -48,7 +48,7 @@ public class EksporterCSV implements AutoCloseable{
      */
     public static EksporterCSV dlaPodsumowania(String sciezka) throws IOException {
         EksporterCSV eksporter  = new EksporterCSV(sciezka, Collections.emptyList());
-        eksporter.writer.println("Scenariusz,Algorytm,MSE,MAXE,Dostepnosc_proc,Czas_us");
+        eksporter.writer.println("Scenariusz,Algorytm,MSE,MAXE,Dostepnosc_proc");
         return eksporter;
     }
 
@@ -81,11 +81,10 @@ public class EksporterCSV implements AutoCloseable{
      * @param mse
      * @param maxe
      * @param dostepnoscProc
-     * @param czasUs
      */
-    public void zapiszPodsumowanie(String scenariusz, String algorytm, double mse, double maxe, double dostepnoscProc, double czasUs) {
+    public void zapiszPodsumowanie(String scenariusz, String algorytm, double mse, double maxe, double dostepnoscProc) {
         String czystaNazwaScenariusza = scenariusz.replace(",", ";");
-        writer.printf(Locale.US, "%s,%s,%s,%s,%s,%s%n", czystaNazwaScenariusza, algorytm, formatuj(mse, 6), formatuj(maxe, 4), formatuj(dostepnoscProc, 2), formatuj(czasUs, 3));
+        writer.printf(Locale.US, "%s,%s,%s,%s,%s%n", czystaNazwaScenariusza, algorytm, formatuj(mse, 6), formatuj(maxe, 4), formatuj(dostepnoscProc, 2));
     }
 
     private String formatuj(Double wartosc, int precyzja) {

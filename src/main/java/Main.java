@@ -132,9 +132,9 @@ public class Main {
         System.out.printf("%-18s | %12.6f | %10.4f | %12.2f%%%n", "Wygładzający", mseWygl, maxeWygl, dostWygl);
 
         // Dopisanie do wspólnego pliku wyniki_zbiorcze.csv (0.0 jako czasUs do czasu usunięcia go z EksporterCSV)
-        podsumowanie.zapiszPodsumowanie(nazwaScenariusza, "Wiekszosciowy", mseWiek, maxeWiek, dostWiek, 0.0);
-        podsumowanie.zapiszPodsumowanie(nazwaScenariusza, "Sredniej Wazonej", mseSred, maxeSred, dostSred, 0.0);
-        podsumowanie.zapiszPodsumowanie(nazwaScenariusza, "Wygladzajacy", mseWygl, maxeWygl, dostWygl, 0.0);
+        podsumowanie.zapiszPodsumowanie(nazwaScenariusza, "Wiekszosciowy", mseWiek, maxeWiek, dostWiek);
+        podsumowanie.zapiszPodsumowanie(nazwaScenariusza, "Sredniej Wazonej", mseSred, maxeSred, dostSred);
+        podsumowanie.zapiszPodsumowanie(nazwaScenariusza, "Wygladzajacy", mseWygl, maxeWygl, dostWygl);
     }
 
     private static double obliczDostepnoscProcent(List<Double> wyniki) {
