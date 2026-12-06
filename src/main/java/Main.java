@@ -18,7 +18,7 @@ import java.util.Map;
 public class Main {
     public static void main(String[] args) {
         // Sygnał wzorcowy
-        int okres = 20;
+        int okres = 100;
         SygnalSinusoidalny sygnal = new SygnalSinusoidalny(10.0, okres, 10.0);
 
         // Trzy niezależne kanały pomiarowe
@@ -28,7 +28,7 @@ public class Main {
         kanal2.ustawBledyGrube(0.05, 10.0);
 
         KanalPomiarowy kanal3 = new KanalPomiarowy(0.15);
-        kanal3.ustawAwarie(14, -999.0);
+        kanal3.ustawAwarie(70, -999.0);
 
         // Algorytmy głosowania
         AlgorytmGlosujacy wiekszosciowy = new GlosowanieWiekszosciowe(0.5);
@@ -47,7 +47,7 @@ public class Main {
         long czasWygladzajacyNs = 0;
 
         // Lista kolumn dla CSV
-        List<String> algorytmy = List.of("Większościowy", "Średniej Ważonej", "Wygładzający");
+        List<String> algorytmy = List.of("Wiekszosciowy", "Sredniej Wazonej", "Wygladzajacy");
 
         System.out.println();
         System.out.println("Krok | Wzorzec | K1 szum | K2 błąd gruby | K3 awaria | Większościowy | Średniej ważonej | Wygładzający");
@@ -101,9 +101,9 @@ public class Main {
 
                 // Zapis kroku do CSV
                 Map<String, Double> wyniki = new HashMap<>();
-                wyniki.put("Większościowy", wynikWieksz.getWartosc());
-                wyniki.put("Średniej Ważonej", wynikSrednia.getWartosc());
-                wyniki.put("Wygładzający", wynikWygladz.getWartosc());
+                wyniki.put("Wiekszosciowy", wynikWieksz.getWartosc());
+                wyniki.put("Sredniej Wazonej", wynikSrednia.getWartosc());
+                wyniki.put("Wygladzajacy", wynikWygladz.getWartosc());
 
                 przebieg.zapiszKrok(krok, wzorzec, odczyt1, odczyt2, odczyt3, wyniki);
             }
@@ -136,9 +136,9 @@ public class Main {
             System.out.printf("%-18s | %12.6f | %10.4f | %12.2f%% | %10.2f%n", "Wygładzający", mseWygl, maxeWygl, dostWygl, czasWyglUs);
 
             // Zapis do tabeli zbiorczej CSV
-            podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Większościowy", mseWiek, maxeWiek, dostWiek, czasWiekUs);
-            podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Średniej ważonej", mseSred, maxeSred, dostSred, czasSredUs);
-            podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Wygładzający", mseWygl, maxeWygl, dostWygl, czasWyglUs);
+            podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Wiekszosciowy", mseWiek, maxeWiek, dostWiek, czasWiekUs);
+            podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Sredniej Wazonej", mseSred, maxeSred, dostSred, czasSredUs);
+            podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Wygladzajacy", mseWygl, maxeWygl, dostWygl, czasWyglUs);
 
             System.out.println("\nZapisano wyniki do folderu wyniki/");
         } catch (IOException e) {

@@ -68,12 +68,12 @@ public class GlosowanieWiekszosciowe implements AlgorytmGlosujacy {
         }
         if (zgodneAC && roznicaAC < najmniejszaRoznica) {
             najmniejszaRoznica = roznicaAC;
-            wybranaSrednia = (a + b) / 2.0;
+            wybranaSrednia = (a + c) / 2.0;
             znalezionoPare = true;
         }
         if (zgodneBC && roznicaBC < najmniejszaRoznica) {
             najmniejszaRoznica = roznicaBC;
-            wybranaSrednia = (a + b) / 2.0;
+            wybranaSrednia = (b + c) / 2.0;
             znalezionoPare = true;
         }
 
