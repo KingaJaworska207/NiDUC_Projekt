@@ -1,10 +1,16 @@
 import glosowanie.AlgorytmGlosujacy;
 import glosowanie.GlosowanieSredniaWazona;
 import glosowanie.GlosowanieWiekszosciowe;
+import glosowanie.GlosowanieWygladzajace;
 import glosowanie.WynikGlosowania;
+import metryki.BladMAXE;
+import metryki.BladMSE;
+import metryki.MetrykaBledu;
 import sygnal.SygnalSinusoidalny;
 import zaklocenia.KanalPomiarowy;
+
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,9 +33,21 @@ public class Main {
         // Algorytmy głosowania
         AlgorytmGlosujacy wiekszosciowy = new GlosowanieWiekszosciowe(0.5);
         AlgorytmGlosujacy sredniaWazona = new GlosowanieSredniaWazona(5.0, 3.0, 2.0);
+        AlgorytmGlosujacy wygladzajacy = new GlosowanieWygladzajace(0.5, 1.0);
 
-        // lista kolumn dla csv
-        List<String> algorytmy = List.of("Wiekszosciowy", "Sredniej Wazonej", "Wygladzajacy");
+        // Listy do zbierania przebiegów czasowych (potrzebne do obliczenia MSE, MAXE i dostępności)
+        List<Double> listaWzorzec = new ArrayList<>();
+        List<Double> listaWiekszosciowy = new ArrayList<>();
+        List<Double> listaSredniaWazona = new ArrayList<>();
+        List<Double> listaWygladzajacy = new ArrayList<>();
+
+        // Zmienne do zliczania łącznego czasu działania każdego algorytmu (w nanosekundach)
+        long czasWiekszosciowyNs = 0;
+        long czasSredniaWazonaNs = 0;
+        long czasWygladzajacyNs = 0;
+
+        // Lista kolumn dla CSV
+        List<String> algorytmy = List.of("Większościowy", "Średniej Ważonej", "Wygładzający");
 
         System.out.println();
         System.out.println("Krok | Wzorzec | K1 szum | K2 błąd gruby | K3 awaria | Większościowy | Średniej ważonej | Wygładzający");
@@ -47,41 +65,100 @@ public class Main {
 
                 double[] odczyty = {odczyt1, odczyt2, odczyt3};
 
+                // Głosowanie + pomiar czasu wykonania
+                long start = System.nanoTime();
                 WynikGlosowania wynikWieksz = wiekszosciowy.glosuj(odczyty);
+                czasWiekszosciowyNs += System.nanoTime() - start;
+
+                start = System.nanoTime();
                 WynikGlosowania wynikSrednia = sredniaWazona.glosuj(odczyty);
+                czasSredniaWazonaNs += System.nanoTime() - start;
 
-                // wypisane dla większościowego
-                String tekstWieksz;
-                if (wynikWieksz.czyZgoda()) {
-                    tekstWieksz = String.format("%13.2f", wynikWieksz.getWartosc());
-                } else {
-                    tekstWieksz = "  BRAK WYNIKU";
-                }
+                start = System.nanoTime();
+                WynikGlosowania wynikWygladz = wygladzajacy.glosuj(odczyty);
+                czasWygladzajacyNs += System.nanoTime() - start;
 
-                // wypisanie dla średniej ważonej
-                String tekstSrednia = String.format("%14.2f", wynikSrednia.getWartosc());
+                // Zapis do list na potrzeby metryk błędów
+                listaWzorzec.add(wzorzec);
+                listaWiekszosciowy.add(wynikWieksz.getWartosc());
+                listaSredniaWazona.add(wynikSrednia.getWartosc());
+                listaWygladzajacy.add(wynikWygladz.getWartosc());
 
-                // wypisanie całej tabelki
-                System.out.printf("%4d | %7.2f | %7.2f | %13.2f | %9.2f | %s | %s%n",
-                        krok, wzorzec, odczyt1, odczyt2, odczyt3, tekstWieksz, tekstSrednia);
+                // Formatowanie tekstu do konsoli
+                String tekstWieksz = wynikWieksz.czyZgoda()
+                        ? String.format("%13.2f", wynikWieksz.getWartosc())
+                        : "  BRAK WYNIKU";
 
-                // zapis kroku do csv
+                String tekstSrednia = String.format("%16.2f", wynikSrednia.getWartosc());
+
+                String tekstWygladz = wynikWygladz.czyZgoda()
+                        ? String.format("%12.2f", wynikWygladz.getWartosc())
+                        : " BRAK WYNIKU";
+
+                // Wypisanie wiersza tabelki
+                System.out.printf("%4d | %7.2f | %7.2f | %13.2f | %9.2f | %s | %s | %s%n",
+                        krok, wzorzec, odczyt1, odczyt2, odczyt3, tekstWieksz, tekstSrednia, tekstWygladz);
+
+                // Zapis kroku do CSV
                 Map<String, Double> wyniki = new HashMap<>();
-                wyniki.put("Wiekszosciowy", wynikWieksz.getWartosc());
-                wyniki.put("Sredniej Wazonej", wynikSrednia.getWartosc());
-                //wyniki.put("Wygladzajacy", wynikWygladz.getWartosc());
+                wyniki.put("Większościowy", wynikWieksz.getWartosc());
+                wyniki.put("Średniej Ważonej", wynikSrednia.getWartosc());
+                wyniki.put("Wygładzający", wynikWygladz.getWartosc());
 
                 przebieg.zapiszKrok(krok, wzorzec, odczyt1, odczyt2, odczyt3, wyniki);
             }
 
-            // zapis do tabeli zbiorczej
-            // podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Większościowy", TU DODAĆ WYNIKI OBLICZANIA MSE MXE ITD);
-            // podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Średniej ważonej", mseMed, maxeMed, dostMed, czasMed);
-            // podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Wygładzający", mseMed, maxeMed, dostMed, czasMed);
+            // Obliczanie metryk błędów MSE, MAXE oraz dostępności
+            MetrykaBledu mse = new BladMSE();
+            MetrykaBledu maxe = new BladMAXE();
+
+            double mseWiek = mse.oblicz(listaWzorzec, listaWiekszosciowy);
+            double maxeWiek = maxe.oblicz(listaWzorzec, listaWiekszosciowy);
+            double dostWiek = obliczDostepnoscProcent(listaWiekszosciowy);
+            double czasWiekUs = czasWiekszosciowyNs / 1000.0;
+
+            double mseSred = mse.oblicz(listaWzorzec, listaSredniaWazona);
+            double maxeSred = maxe.oblicz(listaWzorzec, listaSredniaWazona);
+            double dostSred = obliczDostepnoscProcent(listaSredniaWazona);
+            double czasSredUs = czasSredniaWazonaNs / 1000.0;
+
+            double mseWygl = mse.oblicz(listaWzorzec, listaWygladzajacy);
+            double maxeWygl = maxe.oblicz(listaWzorzec, listaWygladzajacy);
+            double dostWygl = obliczDostepnoscProcent(listaWygladzajacy);
+            double czasWyglUs = czasWygladzajacyNs / 1000.0;
+
+            // Wypisanie podsumowania w konsoli
+            System.out.println("\n=== PODSUMOWANIE METRYK (Scenariusz 1) ===");
+            System.out.printf("%-18s | %12s | %10s | %13s | %10s%n", "Algorytm", "MSE", "MAXE", "Dostępność", "Czas [us]");
+            System.out.println("---------------------------------------------------------------------------");
+            System.out.printf("%-18s | %12.6f | %10.4f | %12.2f%% | %10.2f%n", "Większościowy", mseWiek, maxeWiek, dostWiek, czasWiekUs);
+            System.out.printf("%-18s | %12.6f | %10.4f | %12.2f%% | %10.2f%n", "Średniej ważonej", mseSred, maxeSred, dostSred, czasSredUs);
+            System.out.printf("%-18s | %12.6f | %10.4f | %12.2f%% | %10.2f%n", "Wygładzający", mseWygl, maxeWygl, dostWygl, czasWyglUs);
+
+            // Zapis do tabeli zbiorczej CSV
+            podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Większościowy", mseWiek, maxeWiek, dostWiek, czasWiekUs);
+            podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Średniej ważonej", mseSred, maxeSred, dostSred, czasSredUs);
+            podsumowanie.zapiszPodsumowanie("Scenariusz 1", "Wygładzający", mseWygl, maxeWygl, dostWygl, czasWyglUs);
 
             System.out.println("\nZapisano wyniki do folderu wyniki/");
         } catch (IOException e) {
             System.err.println("Błąd zapisu pliku CSV: " + e.getMessage());
         }
+    }
+
+    /**
+     * Oblicza dostępność algorytmu w procentach (udział kroków, w których zwrócono poprawny wynik).
+     */
+    private static double obliczDostepnoscProcent(List<Double> wyniki) {
+        if (wyniki == null || wyniki.isEmpty()) {
+            return 0.0;
+        }
+        long poprawne = 0;
+        for (Double w : wyniki) {
+            if (w != null && !w.isNaN() && !w.isInfinite()) {
+                poprawne++;
+            }
+        }
+        return (poprawne * 100.0) / wyniki.size();
     }
 }

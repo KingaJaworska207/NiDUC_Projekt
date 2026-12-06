@@ -1,1 +1,4 @@
 Scenariusz,Algorytm,MSE,MAXE,Dostepnosc_proc,Czas_us
+Scenariusz 1,Większościowy,0.012843,0.2727,100.00,578.200
+Scenariusz 1,Średniej ważonej,13401.349989,201.5723,100.00,26.900
+Scenariusz 1,Wygładzający,0.012843,0.2727,100.00,69.200
